@@ -1,0 +1,56 @@
+{
+  "name": "@lerniex/postgres-sandbox",
+  "version": "1.0.0",
+  "description": "Production-ready, highly isolated PostgreSQL sandbox for safely executing untrusted SQL queries on a single shared database.",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": ["dist"],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "format": "biome format --write ./src ./tests",
+    "lint": "biome lint --write ./src ./tests",
+    "check": "biome check --write ./src ./tests",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "demo": "tsx demo.ts"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Lerniex/postgres-sandbox.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Lerniex/postgres-sandbox/issues"
+  },
+  "homepage": "https://github.com/Lerniex/postgres-sandbox#readme",
+  "keywords": [
+    "postgres",
+    "postgresql",
+    "sandbox",
+    "sql",
+    "isolation",
+    "education",
+    "database",
+    "testing",
+    "security"
+  ],
+  "author": "Lerniex",
+  "license": "MIT",
+  "dependencies": {
+    "pg": "^8.23.0",
+    "ulid": "^3.0.2"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.5.14",
+    "@testcontainers/postgresql": "^12.2.0",
+    "@types/node": "^26.6.3",
+    "@types/pg": "^8.23.1",
+    "testcontainers": "^12.2.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.2"
+  }
+}

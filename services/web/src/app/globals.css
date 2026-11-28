@@ -1,0 +1,53 @@
+@import "tailwindcss";
+@config "../../tailwind.config.js";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme inline {
+  --color-background: rgb(var(--background));
+  --color-foreground: rgb(var(--foreground));
+  --color-surface: rgb(var(--surface));
+  --color-muted: rgb(var(--muted));
+  --color-muted-foreground: rgb(var(--muted-foreground));
+  --color-border: rgb(var(--border));
+  --color-primary: rgb(var(--primary));
+  --color-primary-foreground: rgb(var(--primary-foreground));
+  --color-ring: rgb(var(--ring));
+}
+
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+  --background: 250 250 252;
+  --foreground: 24 24 27;
+  --surface: 255 255 255;
+  --muted: 244 244 245;
+  --muted-foreground: 113 113 122;
+  --border: 228 228 231;
+  --primary: 22 101 52;
+  --primary-foreground: 255 255 255;
+  --ring: 34 197 94;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: 9 9 11;
+  --foreground: 244 244 245;
+  --surface: 24 24 27;
+  --muted: 39 39 42;
+  --muted-foreground: 161 161 170;
+  --border: 63 63 70;
+  --primary: 134 239 172;
+  --primary-foreground: 9 25 15;
+  --ring: 74 222 128;
+}
+
+@layer base {
+  html {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu,
+      Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}

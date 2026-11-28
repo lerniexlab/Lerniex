@@ -1,0 +1,26 @@
+{
+  "version": "0.0.0",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "tsx watch index.ts",
+    "typecheck": "tsc --noEmit",
+    "pull-images": "tsx scripts/pull-images.ts"
+  },
+  "devDependencies": {
+    "@types/dockerode": "^3.3.31",
+    "@types/node": "^20.14.9",
+    "@types/tar-stream": "^3.1.4",
+    "@types/ws": "^8.18.1",
+    "tsx": "^4.16.2",
+    "typescript": "^5.5.4"
+  },
+  "dependencies": {
+    "dockerode": "^4.0.12",
+    "dotenv": "^18.0.4",
+    "tar-stream": "^3.2.1",
+    "ws": "^8.21.3"
+  },
+  "name": "@lerniex/sandbox",
+  "private": true
+}
