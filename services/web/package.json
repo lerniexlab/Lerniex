@@ -2,6 +2,7 @@
   "name": "@lerniex/web",
   "version": "0.0.0",
   "packageManager": "pnpm@12.14.0",
+  "private": true,
   "scripts": {
     "lint": "next lint",
     "dev": "next dev --port 3000",
@@ -42,6 +43,5 @@
     "postcss": "^8.4.39",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.5.4"
-  },
-  "private": true
+  }
 }
