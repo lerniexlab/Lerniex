@@ -21,8 +21,9 @@ export default function AdminSettingsPage() {
         title="Platform configuration"
         description="Control authentication providers, registration rules, and sandbox safety policies."
         actions={
-          <Button variant="primary"
-            size="sm"
+          <Button
+            variant="primary"
+            className="!min-h-8 px-3 py-1.5 text-xs"
             onClick={() => toast.success("Platform settings saved.")}
           >
             <Save className="h-4 w-4" />

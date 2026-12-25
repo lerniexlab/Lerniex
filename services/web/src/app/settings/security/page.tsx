@@ -114,8 +114,9 @@ export default function SecuritySettingsPage() {
             <p className="text-xs leading-5 text-muted-foreground">
               Need a fresh verification link for {user?.email || "your email"}?
             </p>
-            <Button variant="framed"
-              size="sm"
+            <Button
+              variant="framed"
+              className="!min-h-8 px-3 py-1.5 text-xs"
               onClick={handleResendVerification}
               disabled={resending || !user}
             >
@@ -127,17 +128,17 @@ export default function SecuritySettingsPage() {
           <Card className="space-y-3">
             <h3 className="text-sm font-semibold">OAuth Sign-In Providers</h3>
             <div className="space-y-2">
-              <Button variant="framed"
-                size="sm"
-                className="w-full justify-start"
+              <Button
+                variant="framed"
+                className="!min-h-8 w-full justify-start px-3 py-1.5 text-xs"
                 onClick={() => (window.location.href = "/api/oauth/google")}
               >
                 <GoogleIcon />
                 Connect Google
               </Button>
-              <Button variant="framed"
-                size="sm"
-                className="w-full justify-start"
+              <Button
+                variant="framed"
+                className="!min-h-8 w-full justify-start px-3 py-1.5 text-xs"
                 onClick={() => (window.location.href = "/api/oauth/github")}
               >
                 <GitHubIcon />

@@ -2,15 +2,13 @@
 
 import { useTheme } from "@/components/theme-provider";
 import type { JSONContent } from "@tiptap/core";
-import { EditorContent, type Editor as TiptapEditor, useEditor } from "@tiptap/react";
+import { EditorContent, useEditor } from "@tiptap/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { toast } from "sonner";
 import { EditorContextMenu } from "./components/EditorContextMenu";
 import { EditorFooter } from "./components/EditorFooter";
 import { EditorToolbar } from "./components/EditorToolbar";
 import { PreviewRenderer } from "./components/PreviewRenderer";
 import {
-  DRAFT_STORAGE_KEY,
   EDITOR_EXTENSIONS,
   type EditBlockRequest,
   type EditorMode,
@@ -24,7 +22,6 @@ import {
   decodeToTiptap,
   encodeFromTiptap,
   parseSourceOfTruth,
-  serializeSourceOfTruth,
 } from "./engine";
 import "./styles/editor.css";
 
