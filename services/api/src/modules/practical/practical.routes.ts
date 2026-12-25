@@ -1,20 +1,29 @@
 import {
   applicationBodySchema,
   applicationParamsSchema,
+  applicationReviewSchema,
   courseParamsSchema,
   lessonParamsSchema,
   problemBodySchema,
   problemParamsSchema,
+  problemUpdateSchema,
+  problemsQuerySchema,
   projectBodySchema,
   projectParamsSchema,
   submissionBodySchema,
+  submissionParamsSchema,
+  submissionReviewSchema,
   taskBodySchema,
 } from "@lerniex/schemas";
 import type {
   ApplicationBodyInput,
+  ApplicationReviewInput,
   ProblemBodyInput,
+  ProblemUpdateInput,
+  ProblemsQueryInput,
   ProjectBodyInput,
   SubmissionBodyInput,
+  SubmissionReviewInput,
   TaskBodyInput,
 } from "@lerniex/schemas";
 import type { FastifyInstance } from "fastify";
@@ -36,22 +45,49 @@ export async function practicalRoutes(fastify: FastifyInstance) {
     practicalController.myApplication,
   );
 
-  fastify.post<{ Params: { applicationId: string } }>(
-    "/teacher-applications/:applicationId/approve",
+  fastify.get(
+    "/teacher-applications",
+    { preHandler: fastify.authenticate({ roles: "admin" }) },
+    practicalController.listApplications,
+  );
+
+  fastify.get<{ Params: { applicationId: string } }>(
+    "/teacher-applications/:applicationId",
     {
       preHandler: fastify.authenticate({ roles: "admin" }),
       schema: { params: applicationParamsSchema },
+    },
+    practicalController.getApplication,
+  );
+
+  fastify.post<{ Params: { applicationId: string }; Body?: ApplicationReviewInput }>(
+    "/teacher-applications/:applicationId/approve",
+    {
+      preHandler: fastify.authenticate({ roles: "admin" }),
+      schema: { params: applicationParamsSchema, body: applicationReviewSchema.optional() },
     },
     practicalController.approveApplication,
   );
 
-  fastify.post<{ Params: { applicationId: string } }>(
+  fastify.post<{ Params: { applicationId: string }; Body?: ApplicationReviewInput }>(
     "/teacher-applications/:applicationId/reject",
     {
       preHandler: fastify.authenticate({ roles: "admin" }),
-      schema: { params: applicationParamsSchema },
+      schema: { params: applicationParamsSchema, body: applicationReviewSchema.optional() },
     },
     practicalController.rejectApplication,
+  );
+
+  fastify.get<{ Querystring: ProblemsQueryInput }>(
+    "/problems",
+    { schema: { querystring: problemsQuerySchema } },
+    practicalController.listProblems,
+  );
+
+  fastify.get(
+    "/teacher/problems",
+    { preHandler: fastify.authenticate({ roles: ["teacher", "admin"] }) },
+    practicalController.teacherProblems,
   );
 
   fastify.post<{ Params: { lessonId: string }; Body: ProblemBodyInput }>(
@@ -69,6 +105,15 @@ export async function practicalRoutes(fastify: FastifyInstance) {
     practicalController.getProblem,
   );
 
+  fastify.patch<{ Params: { problemId: string }; Body: ProblemUpdateInput }>(
+    "/problems/:problemId",
+    {
+      preHandler: fastify.authenticate({ roles: ["teacher", "admin"] }),
+      schema: { params: problemParamsSchema, body: problemUpdateSchema },
+    },
+    practicalController.updateProblem,
+  );
+
   fastify.post<{ Params: { problemId: string }; Body: SubmissionBodyInput }>(
     "/problems/:problemId/submissions",
     {
@@ -84,6 +129,30 @@ export async function practicalRoutes(fastify: FastifyInstance) {
       preHandler: fastify.authenticate(),
     },
     practicalController.mySubmissions,
+  );
+
+  fastify.get<{ Params: { submissionId: string } }>(
+    "/submissions/:submissionId",
+    {
+      preHandler: fastify.authenticate(),
+      schema: { params: submissionParamsSchema },
+    },
+    practicalController.getSubmission,
+  );
+
+  fastify.get(
+    "/teacher/submissions",
+    { preHandler: fastify.authenticate({ roles: ["teacher", "admin"] }) },
+    practicalController.teacherSubmissions,
+  );
+
+  fastify.patch<{ Params: { submissionId: string }; Body: SubmissionReviewInput }>(
+    "/submissions/:submissionId",
+    {
+      preHandler: fastify.authenticate({ roles: ["teacher", "admin"] }),
+      schema: { params: submissionParamsSchema, body: submissionReviewSchema },
+    },
+    practicalController.reviewSubmission,
   );
 
   fastify.post<{ Params: { courseId: string }; Body: ProjectBodyInput }>(

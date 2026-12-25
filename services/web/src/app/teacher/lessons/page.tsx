@@ -1,5 +1,5 @@
-import { RoutePlaceholder } from '@/components/route-placeholder';
+import { TeacherLessonsPage } from "@/components/teacher-course-studio";
 
-export default function RoutePage() {
-  return <RoutePlaceholder title="Lessons" />;
+export default function TeacherLessonsRoute() {
+  return <TeacherLessonsPage />;
 }

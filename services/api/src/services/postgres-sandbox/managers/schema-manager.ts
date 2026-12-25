@@ -1,9 +1,6 @@
 import type { PoolClient } from "pg";
-import type { PostgresSandboxConfig } from "../types";
 
 export class SchemaManager {
-  constructor(private config?: PostgresSandboxConfig) {}
-
   public async createSchema(client: PoolClient, schemaName: string): Promise<void> {
     // Create a dedicated role for this sandbox session
     await client.query(`CREATE ROLE "${schemaName}" WITH NOLOGIN`);

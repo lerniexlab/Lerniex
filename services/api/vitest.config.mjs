@@ -5,7 +5,7 @@ dotenv.config({ path: ".env.test" });
 
 export default defineConfig({
   test: {
-    setupFiles: ["./tests/setup/setup.ts"],
+    globalSetup: ["./tests/postgres-sandbox/vitest-setup.ts"],
     include: ["tests/**/*.test.ts"],
     environment: "node",
     globals: true,

@@ -19,7 +19,7 @@ The system is separated into strict boundaries.
   - `middleware/`: reusable route authorization middleware.
   - `routes/`: API route registration and prefixes.
   - `types/` and `utils/`: shared types and small framework-independent helpers.
-- Feature code should stay inside its module; infrastructure code belongs in `db/`, `jobs/`, or `redis/`.
+- Feature code should stay inside its module; infrastructure code belongs in `db/`, `jobs/`, or `redis/`. The PostgreSQL sandbox is implemented inside the API at `src/services/postgres-sandbox/`.
 
 ## 3. services/sandbox
 - **Fastify** service that acts as the execution engine.
@@ -27,10 +27,7 @@ The system is separated into strict boundaries.
 - Uses Valkey for job queuing and rate limiting.
 - Never directly exposes the Docker socket or local filesystem to the containers.
 
-## 4. packages/*
-- **postgres-sandbox**: Production-ready, highly isolated PostgreSQL sandbox for safely executing untrusted SQL queries on a single shared database.
-
-## 5. services/serverless
+## 4. services/serverless
 - **Cloudflare Worker** running an event-driven queue producer and consumer system using **Cloudflare Queues**.
 - Handles high-throughput background event processing (`EMAIL_NOTIFICATION`, `USER_ACTIVITY`, `COURSE_PROGRESS`, `CODE_EXECUTION_AUDIT`).
 - Configured with `EVENTS_QUEUE` (`lerniex-events-queue`) and an automatic Dead Letter Queue (`lerniex-events-dlq`).

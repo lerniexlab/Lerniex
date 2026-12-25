@@ -3,8 +3,9 @@ import {
   userParamsSchema,
   userRolesSchema,
   userStatusSchema,
+  usersQuerySchema,
 } from "@lerniex/schemas";
-import type { UpdateUserInput, UserRolesInput, UserStatusInput } from "@lerniex/schemas";
+import type { UpdateUserInput, UserRolesInput, UserStatusInput, UsersQueryInput } from "@lerniex/schemas";
 import type { FastifyInstance } from "fastify";
 import { usersController } from "./users.controller";
 
@@ -25,10 +26,11 @@ export async function usersRoutes(fastify: FastifyInstance) {
     usersController.getUser,
   );
 
-  fastify.get<{ Querystring: { search?: string } }>(
+  fastify.get<{ Querystring: UsersQueryInput }>(
     "/",
     {
       preHandler: fastify.authenticate({ roles: "admin" }),
+      schema: { querystring: usersQuerySchema },
     },
     usersController.listUsers,
   );

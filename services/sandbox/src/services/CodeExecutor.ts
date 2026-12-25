@@ -55,17 +55,26 @@ const compilers: Record<string, CompilerConfig> = {
 
 export class CodeExecutor {
   static async pullImages() {
-    const promises = Object.values(compilers).map(async (config) => {
-      try {
-        console.log(`[Sandbox] Ensuring image ${config.image} is pulled...`);
-        await dockerManager.pullImage(config.image);
-        console.log(`[Sandbox] Successfully pulled ${config.image}`);
-      } catch (e) {
-        console.error(`[Sandbox] Failed to pull ${config.image}:`, e);
-      }
-    });
+    const results = await Promise.all(
+      Object.values(compilers).map(async (config) => {
+        try {
+          console.log(`[Sandbox] Ensuring image ${config.image} is pulled...`);
+          await dockerManager.pullImage(config.image);
+          console.log(`[Sandbox] Successfully pulled ${config.image}`);
+          return null;
+        } catch (e) {
+          console.error(`[Sandbox] Failed to pull ${config.image}:`, e);
+          return config.image;
+        }
+      }),
+    );
 
-    await Promise.all(promises);
+    const failedImages = results.filter((image): image is string => image !== null);
+    if (failedImages.length > 0) {
+      throw new Error(
+        `Failed to pull ${failedImages.length} Docker image(s): ${failedImages.join(", ")}`,
+      );
+    }
     console.log("[Sandbox] All execution environments are ready.");
   }
 

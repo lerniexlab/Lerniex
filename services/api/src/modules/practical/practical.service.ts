@@ -35,6 +35,22 @@ export const practicalService = {
     return practicalRepository.findApplicationByUserId(userId);
   },
 
+  async listApplications() {
+    return practicalRepository.listApplications();
+  },
+
+  async getApplication(id: string) {
+    const application = await practicalRepository.findApplicationById(id);
+    if (!application) {
+      throw new ApiError({
+        statusCode: 404,
+        code: "APPLICATION_NOT_FOUND",
+        message: "Teacher application not found",
+      });
+    }
+    return application;
+  },
+
   async reviewApplication(adminId: string, id: string, approved: boolean, note?: string) {
     const application = await practicalRepository.reviewApplication(adminId, id, approved, note);
 
@@ -45,6 +61,13 @@ export const practicalService = {
         message: "Teacher application not found",
       });
     }
+
+    await practicalRepository.createAuditLog({
+      actorId: adminId,
+      action: approved ? "TEACHER_APPLICATION_APPROVED" : "TEACHER_APPLICATION_REJECTED",
+      resourceType: "teacher_application",
+      resourceId: id,
+    });
 
     return application;
   },
@@ -87,6 +110,51 @@ export const practicalService = {
     return problem;
   },
 
+  async listProblems(filters: {
+    search?: string;
+    type?: "debugging" | "feature" | "testing" | "code_review" | "project_task";
+    difficulty?: "beginner" | "intermediate" | "advanced";
+  }) {
+    return practicalRepository.listProblems(filters);
+  },
+
+  async listTeacherProblems(authorId: string) {
+    return practicalRepository.listProblems({ authorId });
+  },
+
+  async updateProblem(
+    userId: string,
+    role: string,
+    id: string,
+    input: {
+      title?: string;
+      description?: string;
+      type?: "debugging" | "feature" | "testing" | "code_review" | "project_task";
+      difficulty?: "beginner" | "intermediate" | "advanced";
+      starterCode?: unknown;
+      testConfig?: unknown;
+    },
+  ) {
+    const existing = await this.getProblem(id);
+    if (role !== "admin" && existing.authorId !== userId) {
+      throw new ApiError({
+        statusCode: 403,
+        code: "FORBIDDEN",
+        message: "Only the problem author can update this problem",
+      });
+    }
+
+    const updated = await practicalRepository.updateProblem(id, input);
+    if (!updated) {
+      throw new ApiError({
+        statusCode: 404,
+        code: "PROBLEM_NOT_FOUND",
+        message: "Problem not found",
+      });
+    }
+    return updated;
+  },
+
   async getProblem(id: string) {
     const problem = await practicalRepository.findProblemById(id);
 
@@ -125,6 +193,58 @@ export const practicalService = {
 
   async mySubmissions(userId: string, problemId?: string) {
     return practicalRepository.listUserSubmissions(userId, problemId);
+  },
+
+  async getSubmission(userId: string, role: string, submissionId: string) {
+    const submission = await practicalRepository.findSubmissionById(submissionId);
+    if (!submission) {
+      throw new ApiError({
+        statusCode: 404,
+        code: "SUBMISSION_NOT_FOUND",
+        message: "Submission not found",
+      });
+    }
+    if (role !== "admin" && submission.userId !== userId && submission.problemAuthorId !== userId) {
+      throw new ApiError({
+        statusCode: 403,
+        code: "FORBIDDEN",
+        message: "You do not have access to inspect this submission",
+      });
+    }
+    return submission;
+  },
+
+  async teacherSubmissions(authorId: string) {
+    return practicalRepository.listTeacherSubmissions(authorId);
+  },
+
+  async reviewSubmission(
+    userId: string,
+    role: string,
+    submissionId: string,
+    input: {
+      status?: "queued" | "running" | "passed" | "failed" | "error";
+      score?: number | null;
+      feedback?: string | null;
+    },
+  ) {
+    const existing = await this.getSubmission(userId, role, submissionId);
+    if (role !== "admin" && existing.problemAuthorId !== userId) {
+      throw new ApiError({
+        statusCode: 403,
+        code: "FORBIDDEN",
+        message: "Only the problem author or an admin can review this submission",
+      });
+    }
+    const updated = await practicalRepository.reviewSubmission(submissionId, input);
+    if (!updated) {
+      throw new ApiError({
+        statusCode: 404,
+        code: "SUBMISSION_NOT_FOUND",
+        message: "Submission not found",
+      });
+    }
+    return updated;
   },
 
   async createProject(

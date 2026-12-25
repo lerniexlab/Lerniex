@@ -1,8 +1,12 @@
 import type {
   ApplicationBodyInput,
+  ApplicationReviewInput,
   ProblemBodyInput,
+  ProblemUpdateInput,
+  ProblemsQueryInput,
   ProjectBodyInput,
   SubmissionBodyInput,
+  SubmissionReviewInput,
   TaskBodyInput,
 } from "@lerniex/schemas";
 import type { FastifyReply, FastifyRequest } from "fastify";
@@ -32,14 +36,41 @@ export const practicalController = {
     });
   },
 
-  async approveApplication(
+  async listApplications(_request: FastifyRequest, reply: FastifyReply) {
+    const data = await practicalService.listApplications();
+    return reply.respond({
+      statusCode: 200,
+      success: true,
+      message: "Teacher applications retrieved successfully",
+      data,
+    });
+  },
+
+  async getApplication(
     request: FastifyRequest<{ Params: { applicationId: string } }>,
+    reply: FastifyReply,
+  ) {
+    const data = await practicalService.getApplication(request.params.applicationId);
+    return reply.respond({
+      statusCode: 200,
+      success: true,
+      message: "Teacher application retrieved successfully",
+      data,
+    });
+  },
+
+  async approveApplication(
+    request: FastifyRequest<{
+      Params: { applicationId: string };
+      Body?: ApplicationReviewInput;
+    }>,
     reply: FastifyReply,
   ) {
     const data = await practicalService.reviewApplication(
       request.user.sub,
       request.params.applicationId,
       true,
+      request.body?.note,
     );
     return reply.respond({
       statusCode: 200,
@@ -50,13 +81,17 @@ export const practicalController = {
   },
 
   async rejectApplication(
-    request: FastifyRequest<{ Params: { applicationId: string } }>,
+    request: FastifyRequest<{
+      Params: { applicationId: string };
+      Body?: ApplicationReviewInput;
+    }>,
     reply: FastifyReply,
   ) {
     const data = await practicalService.reviewApplication(
       request.user.sub,
       request.params.applicationId,
       false,
+      request.body?.note,
     );
     return reply.respond({
       statusCode: 200,
@@ -83,6 +118,29 @@ export const practicalController = {
     });
   },
 
+  async listProblems(
+    request: FastifyRequest<{ Querystring: ProblemsQueryInput }>,
+    reply: FastifyReply,
+  ) {
+    const data = await practicalService.listProblems(request.query);
+    return reply.respond({
+      statusCode: 200,
+      success: true,
+      message: "Problems retrieved successfully",
+      data,
+    });
+  },
+
+  async teacherProblems(request: FastifyRequest, reply: FastifyReply) {
+    const data = await practicalService.listTeacherProblems(request.user.sub);
+    return reply.respond({
+      statusCode: 200,
+      success: true,
+      message: "Your problems retrieved successfully",
+      data,
+    });
+  },
+
   async getProblem(
     request: FastifyRequest<{ Params: { problemId: string } }>,
     reply: FastifyReply,
@@ -92,6 +150,24 @@ export const practicalController = {
       statusCode: 200,
       success: true,
       message: "Problem retrieved successfully",
+      data,
+    });
+  },
+
+  async updateProblem(
+    request: FastifyRequest<{ Params: { problemId: string }; Body: ProblemUpdateInput }>,
+    reply: FastifyReply,
+  ) {
+    const data = await practicalService.updateProblem(
+      request.user.sub,
+      request.user.role,
+      request.params.problemId,
+      request.body,
+    );
+    return reply.respond({
+      statusCode: 200,
+      success: true,
+      message: "Problem updated successfully",
       data,
     });
   },
@@ -122,6 +198,51 @@ export const practicalController = {
       statusCode: 200,
       success: true,
       message: "Submissions retrieved successfully",
+      data,
+    });
+  },
+
+  async getSubmission(
+    request: FastifyRequest<{ Params: { submissionId: string } }>,
+    reply: FastifyReply,
+  ) {
+    const data = await practicalService.getSubmission(
+      request.user.sub,
+      request.user.role,
+      request.params.submissionId,
+    );
+    return reply.respond({
+      statusCode: 200,
+      success: true,
+      message: "Submission retrieved successfully",
+      data,
+    });
+  },
+
+  async teacherSubmissions(request: FastifyRequest, reply: FastifyReply) {
+    const data = await practicalService.teacherSubmissions(request.user.sub);
+    return reply.respond({
+      statusCode: 200,
+      success: true,
+      message: "Student submissions retrieved successfully",
+      data,
+    });
+  },
+
+  async reviewSubmission(
+    request: FastifyRequest<{ Params: { submissionId: string }; Body: SubmissionReviewInput }>,
+    reply: FastifyReply,
+  ) {
+    const data = await practicalService.reviewSubmission(
+      request.user.sub,
+      request.user.role,
+      request.params.submissionId,
+      request.body,
+    );
+    return reply.respond({
+      statusCode: 200,
+      success: true,
+      message: "Submission review saved successfully",
       data,
     });
   },

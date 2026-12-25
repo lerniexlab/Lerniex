@@ -1,4 +1,10 @@
-import type { CourseBodyInput, LessonBodyInput } from "@lerniex/schemas";
+import type {
+  CourseBodyInput,
+  CourseStatusInput,
+  LessonBodyInput,
+  LessonProgressInput,
+  LessonUpdateInput,
+} from "@lerniex/schemas";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { learningService } from "./learning.service";
 
@@ -16,10 +22,86 @@ export const learningController = {
     });
   },
 
-  async getCourse(
+  async teacherCourses(request: FastifyRequest, reply: FastifyReply) {
+    const data = await learningService.teacherCourses(request.user.sub);
+    return reply.respond({
+      statusCode: 200,
+      success: true,
+      message: "Your courses retrieved successfully",
+      data,
+    });
+  },
+
+  async teacherCourse(
     request: FastifyRequest<{ Params: { courseId: string } }>,
     reply: FastifyReply,
   ) {
+    const data = await learningService.ownedCourse(request.user.sub, request.params.courseId);
+    return reply.respond({
+      statusCode: 200,
+      success: true,
+      message: "Course retrieved successfully",
+      data,
+    });
+  },
+
+  async teacherLessons(
+    request: FastifyRequest<{ Params: { courseId: string } }>,
+    reply: FastifyReply,
+  ) {
+    const data = await learningService.teacherLessons(request.user.sub, request.params.courseId);
+    return reply.respond({
+      statusCode: 200,
+      success: true,
+      message: "Course lessons retrieved successfully",
+      data,
+    });
+  },
+
+  async allTeacherLessons(request: FastifyRequest, reply: FastifyReply) {
+    const data = await learningService.allTeacherLessons(request.user.sub);
+    return reply.respond({
+      statusCode: 200,
+      success: true,
+      message: "Your lessons retrieved successfully",
+      data,
+    });
+  },
+
+  async teacherLesson(
+    request: FastifyRequest<{ Params: { lessonId: string } }>,
+    reply: FastifyReply,
+  ) {
+    const data = await learningService.teacherLesson(request.user.sub, request.params.lessonId);
+    return reply.respond({
+      statusCode: 200,
+      success: true,
+      message: "Lesson retrieved successfully",
+      data,
+    });
+  },
+
+  async updateLesson(
+    request: FastifyRequest<{
+      Params: { lessonId: string };
+      Body: LessonUpdateInput;
+    }>,
+    reply: FastifyReply,
+  ) {
+    const data = await learningService.updateLesson(
+      request.user.sub,
+      request.params.lessonId,
+      request.body,
+    );
+    return reply.respond({
+      statusCode: 200,
+      success: true,
+      message: "Lesson updated successfully",
+      data,
+    });
+  },
+
+  async getCourse(request: FastifyRequest<{ Params: { courseId: string } }>, reply: FastifyReply) {
     const data = await learningService.course(request.params.courseId);
     return reply.respond({
       statusCode: 200,
@@ -29,10 +111,7 @@ export const learningController = {
     });
   },
 
-  async createCourse(
-    request: FastifyRequest<{ Body: CourseBodyInput }>,
-    reply: FastifyReply,
-  ) {
+  async createCourse(request: FastifyRequest<{ Body: CourseBodyInput }>, reply: FastifyReply) {
     const data = await learningService.createCourse(request.user.sub, request.body);
     return reply.respond({
       statusCode: 201,
@@ -62,7 +141,7 @@ export const learningController = {
   async setCourseStatus(
     request: FastifyRequest<{
       Params: { courseId: string };
-      Body: { status: "published" | "draft" | "archived" };
+      Body: CourseStatusInput;
     }>,
     reply: FastifyReply,
   ) {
@@ -148,7 +227,7 @@ export const learningController = {
   async trackProgress(
     request: FastifyRequest<{
       Params: { lessonId: string };
-      Body: { completed?: boolean };
+      Body: LessonProgressInput;
     }>,
     reply: FastifyReply,
   ) {
@@ -161,6 +240,49 @@ export const learningController = {
       statusCode: 200,
       success: true,
       message: "Lesson progress updated successfully",
+      data,
+    });
+  },
+
+  async getLesson(
+    request: FastifyRequest<{ Params: { lessonId: string } }>,
+    reply: FastifyReply,
+  ) {
+    const data = await learningService.lesson(request.params.lessonId);
+    return reply.respond({
+      statusCode: 200,
+      success: true,
+      message: "Lesson retrieved successfully",
+      data,
+    });
+  },
+
+  async myProgress(request: FastifyRequest, reply: FastifyReply) {
+    const data = await learningService.myProgress(request.user.sub);
+    return reply.respond({
+      statusCode: 200,
+      success: true,
+      message: "Progress retrieved successfully",
+      data,
+    });
+  },
+
+  async teacherStudents(request: FastifyRequest, reply: FastifyReply) {
+    const data = await learningService.teacherStudents(request.user.sub);
+    return reply.respond({
+      statusCode: 200,
+      success: true,
+      message: "Enrolled students retrieved successfully",
+      data,
+    });
+  },
+
+  async teacherAnalytics(request: FastifyRequest, reply: FastifyReply) {
+    const data = await learningService.teacherAnalytics(request.user.sub);
+    return reply.respond({
+      statusCode: 200,
+      success: true,
+      message: "Teacher analytics retrieved successfully",
       data,
     });
   },

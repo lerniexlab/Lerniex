@@ -1,5 +1,13 @@
-import { RoutePlaceholder } from '@/components/route-placeholder';
+import { CreateLessonPage } from "@/components/teacher-course-studio";
 
-export default function RoutePage() {
-  return <RoutePlaceholder title="Lesson editor" />;
+export default function CreateLessonRoute({
+  searchParams,
+}: {
+  searchParams?: { courseId?: string | string[] };
+}) {
+  const courseId = Array.isArray(searchParams?.courseId)
+    ? searchParams.courseId[0]
+    : searchParams?.courseId;
+
+  return <CreateLessonPage initialCourseId={courseId} />;
 }

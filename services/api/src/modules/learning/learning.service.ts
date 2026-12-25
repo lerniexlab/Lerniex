@@ -19,6 +19,45 @@ export const learningService = {
     return rows.map(formatCourseView);
   },
 
+  async teacherCourses(userId: string) {
+    const rows = await learningRepository.listTeacherCourses(userId);
+    return rows.map(formatCourseView);
+  },
+
+  async ownedCourse(userId: string, id: string) {
+    const course = await learningRepository.findCourseById(id);
+    if (!course || course.authorId !== userId) {
+      throw new ApiError({
+        statusCode: 404,
+        code: "COURSE_NOT_FOUND",
+        message: "Course not found",
+      });
+    }
+    return formatCourseView(course);
+  },
+
+  async teacherLessons(userId: string, courseId: string) {
+    await this.ownedCourse(userId, courseId);
+    return learningRepository.listTeacherLessons(courseId);
+  },
+
+  async allTeacherLessons(userId: string) {
+    return learningRepository.listAllTeacherLessons(userId);
+  },
+
+  async teacherLesson(userId: string, lessonId: string) {
+    const lesson = await learningRepository.findLesson(lessonId);
+    if (!lesson) {
+      throw new ApiError({
+        statusCode: 404,
+        code: "LESSON_NOT_FOUND",
+        message: "Lesson not found",
+      });
+    }
+    await this.ownedCourse(userId, lesson.sectionId);
+    return lesson;
+  },
+
   async course(id: string) {
     const course = await learningRepository.findCourseById(id);
     if (!course || course.status === "archived") {
@@ -33,19 +72,27 @@ export const learningService = {
 
   async createCourse(
     userId: string,
-    input: { title: string; description?: string; thumbnailUrl?: string | null },
+    input: {
+      title: string;
+      description?: string;
+      thumbnailUrl?: string | null;
+      status?: "draft" | "published";
+    },
   ) {
     const slug = `${input.title
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "")}-${Date.now()}`;
 
+    const initialStatus = input.status ?? "draft";
     const course = await learningRepository.createCourse({
       authorId: userId,
       title: input.title,
       slug,
       description: input.description,
       thumbnailUrl: input.thumbnailUrl,
+      status: initialStatus,
+      publishedAt: initialStatus === "published" ? new Date() : null,
     });
 
     if (!course) {
@@ -61,7 +108,12 @@ export const learningService = {
   async updateCourse(
     userId: string,
     id: string,
-    input: { title?: string; description?: string; thumbnailUrl?: string | null },
+    input: {
+      title?: string;
+      description?: string;
+      thumbnailUrl?: string | null;
+      status?: "draft" | "published";
+    },
   ) {
     const existing = await this.course(id);
     if (existing.authorId !== userId) {
@@ -74,6 +126,9 @@ export const learningService = {
 
     const updated = await learningRepository.updateCourse(id, {
       ...input,
+      ...(input.status
+        ? { publishedAt: input.status === "published" ? new Date() : null }
+        : {}),
       updatedAt: new Date(),
     });
 
@@ -118,32 +173,40 @@ export const learningService = {
     return learningRepository.listPublishedLessons(courseId);
   },
 
+  async lesson(lessonId: string) {
+    const lesson = await learningRepository.findPublishedLesson(lessonId);
+    if (!lesson || !lesson.isPublished) {
+      throw new ApiError({
+        statusCode: 404,
+        code: "LESSON_NOT_FOUND",
+        message: "Lesson not found",
+      });
+    }
+    return lesson;
+  },
+
   async createLesson(
     userId: string,
     courseId: string,
     input: {
       title: string;
       description?: string;
+      isPublished?: boolean;
       content?: { type: string; body: string };
       position: number;
     },
   ) {
-    const existing = await this.course(courseId);
-    if (existing.authorId !== userId) {
-      throw new ApiError({
-        statusCode: 403,
-        code: "FORBIDDEN",
-        message: "Only the course owner can create lessons",
-      });
-    }
+    await this.ownedCourse(userId, courseId);
 
+    const publishLesson = input.isPublished ?? true;
     const lesson = await learningRepository.createLesson({
       sectionId: courseId,
       title: input.title,
       summary: input.description,
       position: input.position,
       slug: input.title.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-      isPublished: false,
+      isPublished: publishLesson,
+      publishedAt: publishLesson ? new Date() : null,
     });
 
     if (!lesson) {
@@ -154,6 +217,39 @@ export const learningService = {
       });
     }
     return lesson;
+  },
+
+  async updateLesson(
+    userId: string,
+    lessonId: string,
+    input: { title?: string; description?: string; position?: number; isPublished?: boolean },
+  ) {
+    await this.teacherLesson(userId, lessonId);
+    const updated = await learningRepository.updateLesson(lessonId, {
+      ...(input.title !== undefined ? { title: input.title } : {}),
+      ...(input.position !== undefined ? { position: input.position } : {}),
+      ...(input.title
+        ? {
+            slug: input.title.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+          }
+        : {}),
+      ...(input.description !== undefined ? { summary: input.description } : {}),
+      ...(input.isPublished !== undefined
+        ? {
+            isPublished: input.isPublished,
+            publishedAt: input.isPublished ? new Date() : null,
+          }
+        : {}),
+    });
+
+    if (!updated) {
+      throw new ApiError({
+        statusCode: 404,
+        code: "LESSON_NOT_FOUND",
+        message: "Lesson not found",
+      });
+    }
+    return updated;
   },
 
   async enroll(userId: string, courseId: string) {
@@ -231,5 +327,17 @@ export const learningService = {
     }
 
     return learningRepository.createProgress({ userId, lessonId, ...values });
+  },
+
+  async myProgress(userId: string) {
+    return learningRepository.listUserProgress(userId);
+  },
+
+  async teacherStudents(userId: string) {
+    return learningRepository.listTeacherStudents(userId);
+  },
+
+  async teacherAnalytics(userId: string) {
+    return learningRepository.getTeacherAnalytics(userId);
   },
 };

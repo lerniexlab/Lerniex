@@ -1,4 +1,4 @@
-import { createPostgresSandbox } from "../src/sandbox";
+import { createPostgresSandbox } from "../../src/services/postgres-sandbox/sandbox";
 
 export const isDatabaseAvailable = true;
 

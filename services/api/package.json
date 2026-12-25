@@ -17,6 +17,13 @@
     "lint": "biome check src tests vitest.config.mjs",
     "start": "node dist/index.js",
     "start:prod": "pnpm db:migrate && node dist/index.js",
+    "test": "vitest run",
+    "test:api": "vitest run --config vitest.api.config.mjs",
+    "check:sandbox": "pnpm lint:sandbox && pnpm typecheck:sandbox && pnpm test:sandbox",
+    "lint:sandbox": "biome check src/services/postgres-sandbox tests/postgres-sandbox",
+    "test:sandbox": "vitest run",
+    "test:ci": "vitest run",
+    "typecheck:sandbox": "tsc --noEmit --project tsconfig.sandbox.json",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -42,6 +49,7 @@
     "@types/ioredis": "^5.0.0",
     "@types/node": "^20.14.9",
     "@types/pg": "^8.23.1",
+    "@testcontainers/postgresql": "^12.2.0",
     "drizzle-kit": "^0.31.11",
     "pino-pretty": "^13.2.0",
     "tsx": "^4.16.2",

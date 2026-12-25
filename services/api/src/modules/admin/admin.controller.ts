@@ -1,3 +1,4 @@
+import type { CourseStatusInput } from "@lerniex/schemas";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { adminService } from "./admin.service";
 
@@ -28,6 +29,23 @@ export const adminController = {
       statusCode: 200,
       success: true,
       message: "Courses retrieved successfully",
+      data,
+    });
+  },
+
+  async setCourseStatus(
+    request: FastifyRequest<{ Params: { courseId: string }; Body: CourseStatusInput }>,
+    reply: FastifyReply,
+  ) {
+    const data = await adminService.setCourseStatus(
+      request.user.sub,
+      request.params.courseId,
+      request.body.status,
+    );
+    return reply.respond({
+      statusCode: 200,
+      success: true,
+      message: "Course status updated successfully",
       data,
     });
   },

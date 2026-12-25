@@ -112,7 +112,7 @@ export class PostgresSandboxSession implements SandboxSession {
 
       let allRows: unknown[] = [];
       let rowCount = 0;
-      let fields: unknown[] = [];
+      let fields: Array<{ name: string; dataTypeID: number }> = [];
 
       for (const res of resultsArray) {
         if (res.rows) allRows = allRows.concat(res.rows);
@@ -136,10 +136,7 @@ export class PostgresSandboxSession implements SandboxSession {
 
       return {
         rows: allRows as T[],
-        fields: fields.map((f: unknown) => ({
-          name: (f as Record<string, string>).name,
-          dataTypeID: (f as Record<string, number>).dataTypeID,
-        })),
+        fields: fields.map(({ name, dataTypeID }) => ({ name, dataTypeID })),
         rowCount: rowCount,
         durationMs,
       };

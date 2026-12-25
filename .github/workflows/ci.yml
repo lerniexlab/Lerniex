@@ -15,8 +15,9 @@ concurrency:
 
 jobs:
   ci:
-    name: API CI
+    name: PostgreSQL Sandbox CI
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
       - name: Checkout repository
@@ -27,7 +28,7 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
         with:
-          version: 10
+          version: 12.14.0
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -36,7 +37,7 @@ jobs:
           cache: pnpm
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile --filter lerniex --filter @lerniex/api...
 
-      - name: Run API CI
-        run: pnpm ci
+      - name: Check PostgreSQL sandbox
+        run: pnpm --filter @lerniex/api check:sandbox

@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
+import { Button } from "@/components/ui/buttons/button";
 import { ArrowLeft, House, RefreshCw, TriangleAlert } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import Link from "next/link";
 
 type ErrorScreenProps = {
   onRetry?: () => void;
@@ -39,7 +39,7 @@ export function ErrorScreen({ onRetry, reference }: ErrorScreenProps) {
         ) : null}
         <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
           {onRetry ? (
-            <Button onClick={onRetry}>
+            <Button variant="primary" onClick={onRetry}>
               <RefreshCw aria-hidden="true" className="h-4 w-4" />
               Try again
             </Button>

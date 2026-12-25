@@ -14,7 +14,7 @@ export class PostgresSandbox {
 
   constructor(private config: PostgresSandboxConfig = {}) {
     this.activeSessions = new Map();
-    this.schemaManager = new SchemaManager(config);
+    this.schemaManager = new SchemaManager();
     this.databaseManager = new DatabaseManager(config, this.schemaManager);
 
     if (config.cleanup?.enabled !== false) {

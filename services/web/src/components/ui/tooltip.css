@@ -1,0 +1,107 @@
+.lerniex-tooltip {
+  --tooltip-bg: color-mix(in oklch, var(--foreground) 94%, var(--primary) 6%);
+  --tooltip-fg: #ffffff;
+  --tooltip-border: color-mix(in oklch, var(--primary) 34%, var(--foreground));
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  max-width: min(260px, calc(100vw - 16px));
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--tooltip-border);
+  background-color: var(--tooltip-bg);
+  color: var(--tooltip-fg);
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0.005em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow:
+    inset 0 1px 0 0 rgb(255 255 255 / 0.14),
+    0 8px 20px -4px rgb(0 0 0 / 0.28),
+    0 2px 6px -1px rgb(0 0 0 / 0.16);
+  will-change: opacity, transform;
+}
+
+:is([data-theme="dark"], .dark) .lerniex-tooltip {
+  --tooltip-bg: color-mix(in oklch, var(--muted) 88%, var(--surface) 12%);
+  --tooltip-fg: var(--foreground);
+  --tooltip-border: color-mix(in oklch, var(--primary) 42%, var(--border));
+  box-shadow:
+    inset 0 1px 0 0 rgb(255 255 255 / 0.12),
+    0 10px 24px -4px rgb(0 0 0 / 0.65),
+    0 0 0 1px color-mix(in oklch, var(--primary) 12%, transparent);
+}
+
+@keyframes lerniex-tooltip-top {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-100% + 4px)) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -100%) scale(1);
+  }
+}
+
+@keyframes lerniex-tooltip-bottom {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -4px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@keyframes lerniex-tooltip-left {
+  from {
+    opacity: 0;
+    transform: translate(calc(-100% + 4px), -50%) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-100%, -50%) scale(1);
+  }
+}
+
+@keyframes lerniex-tooltip-right {
+  from {
+    opacity: 0;
+    transform: translate(-4px, -50%) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(0, -50%) scale(1);
+  }
+}
+
+.lerniex-tooltip[data-side="top"] {
+  transform: translate(-50%, -100%);
+  animation: lerniex-tooltip-top 0.14s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.lerniex-tooltip[data-side="bottom"] {
+  transform: translate(-50%, 0);
+  animation: lerniex-tooltip-bottom 0.14s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.lerniex-tooltip[data-side="left"] {
+  transform: translate(-100%, -50%);
+  animation: lerniex-tooltip-left 0.14s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.lerniex-tooltip[data-side="right"] {
+  transform: translate(0, -50%);
+  animation: lerniex-tooltip-right 0.14s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lerniex-tooltip {
+    animation-duration: 0.01ms !important;
+  }
+}

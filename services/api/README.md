@@ -1,7 +1,5 @@
-# 🎓 @lerniex/postgres-sandbox
+# PostgreSQL Sandbox
 
-[![NPM Version](https://img.shields.io/npm/v/@lerniex/postgres-sandbox)](https://www.npmjs.com/package/@lerniex/postgres-sandbox)
-[![CI](https://github.com/Lerniex/postgres-sandbox/actions/workflows/ci.yml/badge.svg)](https://github.com/Lerniex/postgres-sandbox/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 A beautifully designed, perfectly isolated PostgreSQL sandbox engineered for **EdTech platforms**, **Coding Interview tools**, and **Data Science workspaces**.
@@ -14,7 +12,7 @@ Safely execute untrusted SQL queries from arbitrary users on a **single shared d
 
 Traditional SQL sandboxes require booting up a Docker container or creating a physical database for every user. This approach fundamentally struggles to scale.
 
-| Feature | 🐳 Docker-Based Sandboxes | 🎓 `@lerniex/postgres-sandbox` |
+| Feature | 🐳 Docker-Based Sandboxes | 🎓 Lerniex PostgreSQL Sandbox |
 | :--- | :--- | :--- |
 | **Boot Time** | 2-5 seconds | **~5 Milliseconds** |
 | **Memory Overhead** | ~100MB per user | **~0MB** (Uses existing Postgres pool) |
@@ -29,11 +27,7 @@ Traditional SQL sandboxes require booting up a Docker container or creating a ph
 
 ---
 
-## 📦 Installation
-
-```bash
-npm install @lerniex/postgres-sandbox
-```
+The PostgreSQL sandbox is part of `@lerniex/api` and lives in `src/services/postgres-sandbox/`.
 
 ---
 
@@ -42,7 +36,7 @@ npm install @lerniex/postgres-sandbox
 The `withSession` API is the safest and easiest way to use the sandbox. It automatically acquires a connection, creates the secure jail, runs your code, and completely wipes the schema when the block finishes (or if an error is thrown).
 
 ```typescript
-import { createPostgresSandbox } from "@lerniex/postgres-sandbox";
+import { createPostgresSandbox } from "./src/services/postgres-sandbox";
 
 // 1. Initialize the sandbox pool once for your backend server
 const sandbox = createPostgresSandbox({
@@ -72,7 +66,7 @@ await sandbox.withSession(async (session) => {
 
 ## 🧠 Architecture Deep-Dive: Perfect Isolation
 
-Under the hood, `@lerniex/postgres-sandbox` employs a sophisticated, multi-layered defense-in-depth strategy to achieve Docker-level isolation on a shared database pool:
+Under the hood, the PostgreSQL sandbox employs a sophisticated, multi-layered defense-in-depth strategy to achieve Docker-level isolation on a shared database pool:
 
 1. **Role-Based Entropy**: When a session begins, the Sandbox creates a highly randomized, NOLOGIN role (e.g. `user_sandbox_98fbc1x8y`).
 2. **Schema Jail**: It creates a schema perfectly matching the role name and sets the `AUTHORIZATION` to that role.
@@ -276,3 +270,20 @@ This package is thoroughly tested against 50+ aggressive edge cases, making it r
 - **State Leakage Prevention**: Automatically wipes TEMP TABLEs, Prepared Statements, and uncommitted dirty transactions when a session goes back to the connection pool.
 - **Resource Exhaustion Shields**: Features a native Kill-Switch for infinite recursive CTE loops, 5MB memory boundaries to prevent OOM on massive result sets, and strict query length limits.
 - **Fuzzing & Security Exploits**: Hardened against raw binary fuzzing payloads, SQL injection techniques, privilege escalation attempts, cross-user DROP/UPDATE interference, and Information Schema snooping.
+
+## API Integration Tests
+
+The API request-lifecycle tests use `fastify.inject()` against the real `buildApp()` setup,
+including its routes, validation compiler, authentication hooks, error handler, cookies, and CORS.
+They isolate Redis and the email queue so the suite does not contact external services or write to a
+database.
+
+Run them from the repository root with:
+
+```sh
+pnpm --filter @lerniex/api test:api
+```
+
+The full API test command (`pnpm --filter @lerniex/api test`) also runs the PostgreSQL sandbox
+integration tests, whose Vitest global setup requires Docker/Testcontainers. These tests are separate
+from the API lifecycle suite and require Docker to be available.

@@ -1,5 +1,8 @@
+import nodeModule from "node:module";
 import vm from "node:vm";
 import { ApiError } from "../../utils/api-error";
+
+type StripTsFn = (code: string, options?: { mode?: "strip" | "transform" }) => string;
 
 export const runCodeService = {
   async execute(language: string, code: string) {
@@ -17,6 +20,25 @@ export const runCodeService = {
         code: "EMPTY_CODE",
         message: "Code cannot be empty",
       });
+    }
+
+    let runnableCode = code;
+    if (language === "typescript") {
+      try {
+        const stripFn = (nodeModule as unknown as { stripTypeScriptTypes?: StripTsFn })
+          .stripTypeScriptTypes;
+        runnableCode = stripFn
+          ? stripFn(code, { mode: "strip" })
+          : code
+              .replace(/export\s+/g, "")
+              .replace(/:\s*(string|number|boolean|unknown|any|void|never)(\[\])?/g, "");
+      } catch (err) {
+        throw new ApiError({
+          statusCode: 400,
+          code: "EXECUTION_ERROR",
+          message: (err as Error).message,
+        });
+      }
     }
 
     let stdout = "";
@@ -37,7 +59,7 @@ export const runCodeService = {
     const context = vm.createContext(sandbox);
 
     try {
-      const script = new vm.Script(`(function(){ ${code} })()`);
+      const script = new vm.Script(`(function(){ ${runnableCode} })()`);
       const result = script.runInContext(context, { timeout: 2000 });
       return { stdout: stdout.trim(), result };
     } catch (err) {

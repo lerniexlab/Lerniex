@@ -35,10 +35,10 @@ export default function NotFound() {
         </div>
         <Link
           className="mt-7 inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
-          href="/explore"
+          href="/courses"
         >
           <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" />
-          Explore Lerniex
+          Browse Courses
         </Link>
       </section>
     </main>

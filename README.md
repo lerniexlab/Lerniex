@@ -52,14 +52,14 @@ We utilized a bleeding-edge, industry-standard stack to ensure this platform can
 
 Want to run the entire Lerniex platform on your local machine? It only takes three commands.
 
-*(Requires Node.js 20+, pnpm 9+, and Docker).*
+*(Requires Node.js 20+, pnpm 12.14+, and Docker).*
 
 ```bash
 # 1. Clone the repository
 git clone https://github.com/Asif-4520/Lerniex.git
 cd Lerniex
 
-# 2. Provision the Infrastructure (Databases, Cache, Sandbox Containers)
+# 2. Install dependencies, start infrastructure, prepare sandbox images, and build
 pnpm setup
 
 # 3. Ignite the Microservices
@@ -73,7 +73,7 @@ pnpm dev
 ## 📖 Documentation
 
 - **[Architecture Deep-Dive](./ARCHITECTURE.md):** Understand exactly how the Fastify API proxies requests to the Sandbox engine.
-- **[PostgreSQL Sandbox](./packages/postgres-sandbox/README.md):** Learn how our SQL execution jail works.
+- **[PostgreSQL Sandbox](./services/api/README.md):** Learn how the API's SQL execution jail works.
 - **[Contributing Guide](./CONTRIBUTING.md):** See our Git workflows and PR standards.
 
 <div align="center">

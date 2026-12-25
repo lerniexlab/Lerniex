@@ -18,6 +18,11 @@ export const userRolesSchema = z.object({
   roles: z.array(z.enum(["student", "admin", "teacher"])).min(1),
 });
 
+export const usersQuerySchema = z.object({
+  search: z.string().trim().max(100).optional(),
+});
+
 export type UpdateUserInput = z.infer<typeof updateUserSchema>;
 export type UserRolesInput = z.infer<typeof userRolesSchema>;
 export type UserStatusInput = z.infer<typeof userStatusSchema>;
+export type UsersQueryInput = z.infer<typeof usersQuerySchema>;

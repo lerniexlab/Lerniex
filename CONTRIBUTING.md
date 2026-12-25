@@ -60,10 +60,12 @@ git checkout -b feature/sandbox-engine-api
 
 Once your branch is checked out, set up the project:
 ```bash
-pnpm install
 pnpm setup
 pnpm dev
 ```
+`pnpm setup` installs the locked workspace dependencies, starts the local infrastructure,
+prepares the sandbox images, and builds the workspace. It stops at the first failed step
+and prints the command that failed.
 *(Review the [README.md](./README.md) for detailed architecture and port mapping).*
 
 ---
@@ -95,15 +97,9 @@ Before submitting a Pull Request, you **MUST** verify your code. The CI/CD pipel
 ### 🧹 Step 1: Linting and Formatting
 We use [Biome](https://biomejs.dev/) to format and lint our codebase.
 - **Auto-Fix Styling**: `pnpm format`
-- **Check for Errors**: `pnpm lint`
+- **Run all checks**: `pnpm check` (lint, type checking, and tests)
 
-*If `pnpm lint` returns any errors, you must fix them before committing.*
-
-### 🛠 Step 2: Type Checking
-We strictly use TypeScript. Ensure there are no type errors across the entire monorepo.
-- **Run Typechecker**: `pnpm typecheck`
-
-### 🏗 Step 3: Build Verification
+### 🏗 Step 2: Build Verification
 Ensure that the entire monorepo builds successfully.
 - **Run Build**: `pnpm build`
 

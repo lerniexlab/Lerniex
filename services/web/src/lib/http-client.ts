@@ -112,6 +112,7 @@ export function createHttpClient({ baseUrl = "", headers: defaultHeaders }: Http
     }
 
     const response = await fetch(makeUrl(baseUrl, path, query), {
+      credentials: "include",
       ...init,
       headers,
       body: requestBody,

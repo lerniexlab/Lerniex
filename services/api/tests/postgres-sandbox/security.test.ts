@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import type { PostgresSandbox } from "../src/sandbox";
+import type { PostgresSandbox } from "../../src/services/postgres-sandbox/sandbox";
 import { createTestSandbox, isDatabaseAvailable } from "./test-utils";
 
 const describeIf = isDatabaseAvailable ? describe : describe.skip;

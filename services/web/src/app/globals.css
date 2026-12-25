@@ -1,53 +1,353 @@
 @import "tailwindcss";
+@import "../components/ui/buttons/buttons.css";
+@import "../components/ui/tooltip.css";
+
 @config "../../tailwind.config.js";
-@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, .dark, .dark *));
 
 @theme inline {
-  --color-background: rgb(var(--background));
-  --color-foreground: rgb(var(--foreground));
-  --color-surface: rgb(var(--surface));
-  --color-muted: rgb(var(--muted));
-  --color-muted-foreground: rgb(var(--muted-foreground));
-  --color-border: rgb(var(--border));
-  --color-primary: rgb(var(--primary));
-  --color-primary-foreground: rgb(var(--primary-foreground));
-  --color-ring: rgb(var(--ring));
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --color-surface: var(--surface);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-border: var(--border);
+
+  /* Primary palette */
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-ring: var(--ring);
 }
 
 :root,
-:root[data-theme="light"] {
+:root[data-theme="light"],
+:root.light {
   color-scheme: light;
-  --background: 250 250 252;
-  --foreground: 24 24 27;
-  --surface: 255 255 255;
-  --muted: 244 244 245;
-  --muted-foreground: 113 113 122;
-  --border: 228 228 231;
-  --primary: 22 101 52;
-  --primary-foreground: 255 255 255;
-  --ring: 34 197 94;
+
+  --background: oklch(0.99 0.003 290);
+  --foreground: oklch(0.22 0.015 285);
+
+  --surface: oklch(100% 0.00011 271.152);
+  --muted: oklch(0.965 0.004 285);
+  --muted-foreground: oklch(0.52 0.015 285);
+
+  --border: oklch(0.91 0.006 285);
+
+  --primary: oklch(66.906% 0.18376 248.826);
+  --primary-foreground: oklch(0.99 0.003 35);
+
+  --ring: var(--primary);
 }
 
-:root[data-theme="dark"] {
+:root[data-theme="dark"],
+:root.dark {
   color-scheme: dark;
-  --background: 9 9 11;
-  --foreground: 244 244 245;
-  --surface: 24 24 27;
-  --muted: 39 39 42;
-  --muted-foreground: 161 161 170;
-  --border: 63 63 70;
-  --primary: 134 239 172;
-  --primary-foreground: 9 25 15;
-  --ring: 74 222 128;
+
+  --background: oklch(0.105 0.008 265);
+  --foreground: oklch(0.955 0.006 265);
+
+  --surface: oklch(0.142 0.01 265);
+  --muted: oklch(0.19 0.012 265);
+  --muted-foreground: oklch(0.68 0.016 265);
+
+  --border: oklch(0.235 0.014 265);
+
+  --primary: oklch(0.68 0.175 248);
+  --primary-foreground: oklch(0.99 0.003 250);
+
+  --ring: var(--primary);
 }
 
 @layer base {
   html {
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu,
-      Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+    font-family: var(--font-sans);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground transition-colors duration-200;
+  }
+
+  * {
+    @apply border-border;
+  }
+}
+
+.sidebar-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.sidebar-scroll:hover {
+  scrollbar-color: color-mix(in oklch, var(--border) 95%, var(--primary) 5%) transparent;
+}
+
+.sidebar-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background-color: transparent;
+}
+
+.sidebar-scroll:hover::-webkit-scrollbar-thumb {
+  background-color: color-mix(in oklch, var(--border) 95%, var(--primary) 5%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.theme-transitioning,
+  html.theme-transitioning *:not([data-theme-motion]) {
+    transition-property: background-color, border-color, color, fill, stroke !important;
+    transition-duration: 300ms !important;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+}
+
+.course-editor-content > * + * {
+  margin-top: 1.15rem;
+}
+
+.course-editor-content > :first-child {
+  margin-top: 0;
+}
+
+.course-editor-content p {
+  min-height: 1.75rem;
+  line-height: 1.8;
+}
+
+.course-editor-content h1,
+.course-editor-content h2,
+.course-editor-content h3 {
+  color: var(--foreground);
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  line-height: 1.3;
+}
+
+.course-editor-content h1 {
+  margin-top: 2.25rem;
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+}
+
+.course-editor-content h2 {
+  margin-top: 1.8rem;
+  font-size: clamp(1.35rem, 3vw, 1.7rem);
+}
+
+.course-editor-content h3 {
+  margin-top: 1.45rem;
+  font-size: 1.2rem;
+}
+
+.course-editor-content ul,
+.course-editor-content ol {
+  padding-left: 1.5rem;
+}
+
+.course-editor-content ul {
+  list-style: disc;
+}
+
+.course-editor-content ol {
+  list-style: decimal;
+}
+
+.course-editor-content li {
+  padding-left: 0.25rem;
+}
+
+.course-editor-content blockquote {
+  border-left: 3px solid var(--primary);
+  color: var(--muted-foreground);
+  margin-left: 0;
+  padding-left: 1rem;
+}
+
+.course-editor-content hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin-block: 1.75rem;
+}
+
+.course-editor-content .ProseMirror-selectednode {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+.course-editor-content ::selection {
+  background: color-mix(in oklch, var(--primary) 25%, transparent);
+}
+
+@keyframes lerniex-float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-lerniex-float {
+  animation: lerniex-float 5s ease-in-out infinite;
+}
+
+.animate-lerniex-float-delayed {
+  animation: lerniex-float 6.5s ease-in-out 1.2s infinite;
+}
+
+@keyframes lerniex-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-lerniex-enter {
+  animation: lerniex-fade-up 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes lerniex-progress-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.animate-lerniex-progress {
+  transform-origin: left;
+  animation: lerniex-progress-fill 4.5s linear forwards;
+}
+
+@media (max-width: 639px) {
+  .quadrant-cut-tl {
+    -webkit-mask-image: radial-gradient(
+      circle at calc(100% + 4px) calc(100% + 4px),
+      transparent 28px,
+      black 28.35px
+    );
+    mask-image: radial-gradient(
+      circle at calc(100% + 4px) calc(100% + 4px),
+      transparent 28px,
+      black 28.35px
+    );
+  }
+
+  .quadrant-cut-tr {
+    -webkit-mask-image: radial-gradient(
+      circle at -4px calc(100% + 4px),
+      transparent 28px,
+      black 28.35px
+    );
+    mask-image: radial-gradient(
+      circle at -4px calc(100% + 4px),
+      transparent 28px,
+      black 28.35px
+    );
+  }
+
+  .quadrant-cut-bl {
+    -webkit-mask-image: radial-gradient(
+      circle at calc(100% + 4px) -4px,
+      transparent 28px,
+      black 28.35px
+    );
+    mask-image: radial-gradient(
+      circle at calc(100% + 4px) -4px,
+      transparent 28px,
+      black 28.35px
+    );
+  }
+
+  .quadrant-cut-br {
+    -webkit-mask-image: radial-gradient(
+      circle at -4px -4px,
+      transparent 28px,
+      black 28.35px
+    );
+    mask-image: radial-gradient(
+      circle at -4px -4px,
+      transparent 28px,
+      black 28.35px
+    );
+  }
+}
+
+@media (min-width: 640px) {
+  .quadrant-cut-tl {
+    -webkit-mask-image: radial-gradient(
+      circle at calc(100% + 6px) calc(100% + 6px),
+      transparent 56px,
+      black 56.35px
+    );
+    mask-image: radial-gradient(
+      circle at calc(100% + 6px) calc(100% + 6px),
+      transparent 56px,
+      black 56.35px
+    );
+  }
+
+  .quadrant-cut-tr {
+    -webkit-mask-image: radial-gradient(
+      circle at -6px calc(100% + 6px),
+      transparent 56px,
+      black 56.35px
+    );
+    mask-image: radial-gradient(
+      circle at -6px calc(100% + 6px),
+      transparent 56px,
+      black 56.35px
+    );
+  }
+
+  .quadrant-cut-bl {
+    -webkit-mask-image: radial-gradient(
+      circle at calc(100% + 6px) -6px,
+      transparent 56px,
+      black 56.35px
+    );
+    mask-image: radial-gradient(
+      circle at calc(100% + 6px) -6px,
+      transparent 56px,
+      black 56.35px
+    );
+  }
+
+  .quadrant-cut-br {
+    -webkit-mask-image: radial-gradient(
+      circle at -6px -6px,
+      transparent 56px,
+      black 56.35px
+    );
+    mask-image: radial-gradient(
+      circle at -6px -6px,
+      transparent 56px,
+      black 56.35px
+    );
   }
 }

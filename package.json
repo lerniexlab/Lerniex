@@ -1,26 +1,16 @@
-
 {
   "name": "lerniex",
   "version": "0.0.0",
   "private": true,
-
+  "packageManager": "pnpm@12.14.0",
   "scripts": {
-    "infra:up": "docker compose -f services/api/docker-compose.yml up -d --wait",
-    "infra:down": "docker compose -f services/api/docker-compose.yml down",
-    "pull-images": "turbo run pull-images --filter=@lerniex/sandbox",
-    "setup": "pnpm infra:up && pnpm pull-images && pnpm build",
-    "dev": "pnpm infra:up && turbo run dev",
+    "setup": "node scripts/workspace.mjs setup",
+    "dev": "node scripts/workspace.mjs dev",
     "build": "turbo run build",
-    "ci": "pnpm check",
-    "check": "pnpm lint && pnpm typecheck && pnpm test",
-    "lint": "biome lint .",
+    "check": "node scripts/workspace.mjs check",
     "format": "biome format --write .",
-    "format:check": "biome format .",
-    "typecheck": "turbo run typecheck",
-    "test": "turbo run test",
     "clean": "turbo run clean"
   },
-
   "devDependencies": {
     "@biomejs/biome": "^1.8.3",
     "turbo": "^2.1.0",
